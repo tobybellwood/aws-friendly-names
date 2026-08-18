@@ -1,7 +1,6 @@
-# Firefox Span Appender
+# AWS Friendly Names
 
-A small Firefox extension that appends text to `<span>` elements whose contents
-match an exact value on chosen pages.
+A browser extension (Firefox and Chrome) that appends friendly labels to `<span>` elements on AWS Console pages, making it easy to identify resources by name at a glance.
 
 ## What it does
 
@@ -14,13 +13,26 @@ match an exact value on chosen pages.
 
 ## Install (temporary, for testing)
 
+### Firefox
+
 1. Open Firefox and go to `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on...**.
 3. Select the `manifest.json` file in this folder.
 4. The extension icon appears in the toolbar. Temporary add-ons are removed
    when Firefox restarts — reload the same way if needed.
 
+### Chrome
+
+1. Open Chrome and go to `chrome://extensions`.
+2. Enable **Developer mode** (toggle in the top-right).
+3. Click **Load unpacked**.
+4. Select this folder.
+5. The extension icon appears in the toolbar. It persists across restarts until
+   you remove it.
+
 ## Install permanently
+
+### Firefox
 
 Firefox requires extensions to be signed to install permanently (outside of
 Developer Edition / Nightly with signing disabled). Options:
@@ -32,6 +44,12 @@ Developer Edition / Nightly with signing disabled). Options:
 
 To package for signing, zip the contents of this folder (not the folder
 itself) into a `.zip`, then use `web-ext sign` or the AMO upload form.
+
+### Chrome
+
+Submit to the [Chrome Web Store](https://chrome.google.com/webstore/devconsole)
+or distribute as a `.crx` for managed enterprise installs. To package, zip the
+folder contents and upload via the developer console.
 
 ## Usage notes
 
@@ -90,14 +108,14 @@ sharing a rule set between machines or keeping a backup.
 ### Export
 
 Click **Export rules** in the popup. The browser downloads a file called
-`span-appender-rules.json` containing all current rules.
+`aws-friendly-names.json` containing all current rules.
 
 ### Import
 
-Because Firefox closes extension popups when a file dialog opens, importing
-uses a paste-based approach instead:
+Importing uses a paste-based approach (both Firefox and Chrome close extension
+popups when a file dialog opens):
 
-1. Open `span-appender-rules.json` in any text editor and copy all the content.
+1. Open `aws-friendly-names.json` in any text editor and copy all the content.
 2. Click **Import rules** in the popup — a textarea appears.
 3. Paste the JSON into the textarea.
 4. Click **Confirm import**.
@@ -121,7 +139,7 @@ The import format is a JSON array of rule objects:
 
 ## Files
 
-- `manifest.json` — extension manifest (Manifest V3, Firefox)
+- `manifest.json` — extension manifest (Manifest V3, Firefox and Chrome)
 - `content.js` — runs on every page, applies saved rules, watches for
   dynamic DOM changes
 - `popup.html` / `popup.js` — toolbar popup for one-off runs and rule

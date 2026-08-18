@@ -1,5 +1,7 @@
 // popup.js
-const STORAGE_KEY = "spanAppenderRules";
+// Works in both Firefox (browser.*) and Chrome (chrome.*)
+const browser = globalThis.browser ?? globalThis.chrome;
+const STORAGE_KEY = "awsFriendlyNamesRules";
 
 const patternInput = document.getElementById("urlPattern");
 const targetTextInput = document.getElementById("targetText");
@@ -172,7 +174,7 @@ exportBtn.addEventListener("click", async () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "span-appender-rules.json";
+  a.download = "aws-friendly-names.json";
   a.click();
   URL.revokeObjectURL(url);
   setStatus(`Exported ${rules.length} rule${rules.length !== 1 ? "s" : ""}.`);

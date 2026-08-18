@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Firefox Span Appender",
+  "name": "AWS Friendly Names",
   "version": "1.0.0",
-  "description": "Append custom text to <span> elements matching exact contents, either automatically on matching pages or on demand.",
+  "description": "Append friendly labels to span elements on AWS Console pages to identify resources by name.",
   "permissions": ["storage", "scripting"],
   "host_permissions": ["<all_urls>"],
   "icons": {
@@ -14,7 +14,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Firefox Span Appender",
+    "default_title": "AWS Friendly Names",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",
@@ -32,7 +32,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "span-text-appender@example.com",
+      "id": "aws-friendly-names@example.com",
       "strict_min_version": "109.0"
     }
   }

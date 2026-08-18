@@ -1,10 +1,13 @@
 // content.js
+// Works in both Firefox (browser.*) and Chrome (chrome.*)
+const browser = globalThis.browser ?? globalThis.chrome;
+
 // Runs on every page. Reads saved rules from storage and, for any rule whose
 // URL pattern matches the current page, appends text to matching elements.
 
 (function () {
-  const STORAGE_KEY = "spanAppenderRules";
-  const PROCESSED_ATTR = "data-span-appender-applied";
+  const STORAGE_KEY = "awsFriendlyNamesRules";
+  const PROCESSED_ATTR = "data-aws-friendly-names-applied";
 
   // Convert a simple wildcard pattern (e.g. "https://example.com/*") into a RegExp.
   // "*" matches any sequence of characters. Everything else is matched literally.
@@ -18,7 +21,7 @@
     try {
       return patternToRegex(pattern).test(url);
     } catch (e) {
-      console.warn("[Span Text Appender] Bad URL pattern:", pattern, e);
+      console.warn("[AWS Friendly Names] Bad URL pattern:", pattern, e);
       return false;
     }
   }
@@ -72,7 +75,7 @@
           subtree: true,
         });
       })
-      .catch((e) => console.warn("[Span Text Appender] storage error:", e));
+      .catch((e) => console.warn("[AWS Friendly Names] storage error:", e));
   }
 
   if (document.readyState === "loading") {

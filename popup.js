@@ -1,0 +1,146 @@
+// popup.js
+const STORAGE_KEY = "spanAppenderRules";
+
+const patternInput = document.getElementById("urlPattern");
+const targetTextInput = document.getElementById("targetText");
+const textInput = document.getElementById("text");
+const modeSelect = document.getElementById("mode");
+const runOnceCheckbox = document.getElementById("runOnce");
+const saveBtn = document.getElementById("saveBtn");
+const runNowBtn = document.getElementById("runNowBtn");
+const rulesList = document.getElementById("rulesList");
+const statusEl = document.getElementById("status");
+
+function setStatus(msg, isError) {
+  statusEl.textContent = msg;
+  statusEl.style.color = isError ? "#c0392b" : "#27ae60";
+  setTimeout(() => {
+    statusEl.textContent = "";
+  }, 3000);
+}
+
+async function getActiveTab() {
+  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  return tab;
+}
+
+async function prefill() {
+  const tab = await getActiveTab();
+  if (tab && tab.url) {
+    try {
+      const u = new URL(tab.url);
+      patternInput.value = `${u.origin}/*`;
+    } catch (e) {
+      // tab.url may be a non-http URL (e.g. about:), ignore
+    }
+  }
+}
+
+async function loadRules() {
+  const result = await browser.storage.local.get(STORAGE_KEY);
+  return result[STORAGE_KEY] || [];
+}
+
+async function saveRules(rules) {
+  await browser.storage.local.set({ [STORAGE_KEY]: rules });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function renderRules(rules) {
+  rulesList.innerHTML = "";
+  if (!rules.length) {
+    rulesList.innerHTML = '<p class="empty">No saved rules yet.</p>';
+    return;
+  }
+  rules.forEach((rule, idx) => {
+    const row = document.createElement("div");
+    row.className = "rule-row";
+    row.innerHTML = `
+      <div class="rule-info">
+        <strong>${escapeHtml(rule.targetText ?? rule.selector)}</strong> on <code>${escapeHtml(rule.urlPattern)}</code><br>
+        <span class="rule-text">+ "${escapeHtml(rule.text)}"</span>
+      </div>
+      <button data-idx="${idx}" class="deleteBtn">Delete</button>
+    `;
+    rulesList.appendChild(row);
+  });
+  rulesList.querySelectorAll(".deleteBtn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const idx = parseInt(btn.getAttribute("data-idx"), 10);
+      const current = await loadRules();
+      current.splice(idx, 1);
+      await saveRules(current);
+      renderRules(current);
+      setStatus("Rule deleted.");
+    });
+  });
+}
+
+saveBtn.addEventListener("click", async () => {
+  const rule = {
+    urlPattern: patternInput.value.trim(),
+    targetText: targetTextInput.value,
+    text: textInput.value,
+    mode: modeSelect.value,
+    runOnce: runOnceCheckbox.checked,
+    enabled: true,
+  };
+  if (!rule.urlPattern || !rule.targetText || !rule.text) {
+    setStatus("Please fill in URL pattern, target span text, and text.", true);
+    return;
+  }
+  const rules = await loadRules();
+  rules.push(rule);
+  await saveRules(rules);
+  renderRules(rules);
+  setStatus("Rule saved. Reload the target page to apply.");
+});
+
+runNowBtn.addEventListener("click", async () => {
+  const targetText = targetTextInput.value;
+  const text = textInput.value;
+  const mode = modeSelect.value;
+  if (!targetText || !text) {
+    setStatus("Please fill in target span text and text.", true);
+    return;
+  }
+  const tab = await getActiveTab();
+  try {
+    await browser.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: (target, txt, m) => {
+        const matchingSpans = Array.from(document.querySelectorAll("span"))
+          .filter((el) => el.textContent === target)
+          .filter(
+            (el) =>
+              !Array.from(el.querySelectorAll("span")).some(
+                (child) => child.textContent === target
+              )
+          );
+
+        matchingSpans.forEach((el) => {
+          const appendText = ` ${txt.replace(/^\s+/, "")}`;
+          if (m === "html") {
+            el.insertAdjacentHTML("beforeend", appendText);
+          } else {
+            el.appendChild(document.createTextNode(appendText));
+          }
+        });
+      },
+      args: [targetText, text, mode],
+    });
+    setStatus("Applied to current page.");
+  } catch (e) {
+    setStatus("Failed: " + e.message, true);
+  }
+});
+
+(async function initPopup() {
+  await prefill();
+  renderRules(await loadRules());
+})();

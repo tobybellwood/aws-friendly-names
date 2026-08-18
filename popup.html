@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font-family: system-ui, sans-serif; width: 320px; padding: 12px; }
+  h1 { font-size: 14px; margin: 0 0 10px; }
+  h2 { font-size: 12px; margin: 12px 0 4px; border-top: 1px solid #ddd; padding-top: 8px; }
+  label { display: block; font-size: 12px; margin-top: 8px; margin-bottom: 2px; color: #333; }
+  input[type=text], textarea, select { width: 100%; box-sizing: border-box; padding: 5px; font-size: 12px; }
+  textarea { resize: vertical; min-height: 40px; }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  button { flex: 1; padding: 6px; font-size: 12px; cursor: pointer; }
+  #status { font-size: 11px; margin-top: 6px; min-height: 14px; }
+  .checkbox-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .checkbox-row label { margin: 0; }
+  .rule-row { display: flex; justify-content: space-between; align-items: flex-start; border-top: 1px solid #eee; padding: 6px 0; font-size: 11px; }
+  .rule-info code { background: #f4f4f4; padding: 1px 3px; }
+  .deleteBtn { flex: none; padding: 3px 6px; }
+  .empty { font-size: 11px; color: #999; }
+</style>
+</head>
+<body>
+  <h1>Firefox Span Appender</h1>
+
+  <label for="urlPattern">URL pattern (supports * wildcard)</label>
+  <input type="text" id="urlPattern" placeholder="https://example.com/*">
+
+  <label for="targetText">Exact text of target span(s)</label>
+  <input type="text" id="targetText" placeholder="abcdef">
+
+  <label for="text">Text to append</label>
+  <textarea id="text" placeholder="Hello world"></textarea>
+
+  <label for="mode">Insert as</label>
+  <select id="mode">
+    <option value="text">Plain text</option>
+    <option value="html">HTML</option>
+  </select>
+
+  <div class="checkbox-row">
+    <input type="checkbox" id="runOnce" checked>
+    <label for="runOnce">Only append once per element</label>
+  </div>
+
+  <div class="row">
+    <button id="runNowBtn">Append now (this tab)</button>
+    <button id="saveBtn">Save auto-rule</button>
+  </div>
+  <div id="status"></div>
+
+  <h2>Saved rules</h2>
+  <div id="rulesList"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

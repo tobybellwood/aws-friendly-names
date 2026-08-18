@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Firefox Span Appender",
+  "version": "1.0.0",
+  "description": "Append custom text to <span> elements matching exact contents, either automatically on matching pages or on demand.",
+  "permissions": ["storage", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Firefox Span Appender"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "span-text-appender@example.com",
+      "strict_min_version": "109.0"
+    }
+  }
+}

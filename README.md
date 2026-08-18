@@ -53,6 +53,72 @@ itself) into a `.zip`, then use `web-ext sign` or the AMO upload form.
   time the element reappears.
 - Multiple rules can be saved and will all run independently.
 
+## AWS Console shortcodes
+
+When the URL pattern field contains no `://`, the extension treats it as an AWS
+console service shortcode and automatically expands it to a wildcard pattern
+that matches any account's console URL for that service.
+
+For example, entering `aos` in the URL pattern field is saved as:
+
+```
+https://*.console.aws.amazon.com/aos/*
+```
+
+This means a single rule works across all AWS accounts, since the account-specific
+subdomain (e.g. `939903693104-jmhucswb.ap-southeast-2`) is covered by the `*`.
+
+When you open the popup while on an AWS console page, the URL pattern field
+pre-fills with just the service shortcode rather than the full origin URL.
+
+Common service shortcodes:
+
+| Service | Shortcode |
+|---|---|
+| OpenSearch | `aos` |
+| ElastiCache | `elasticache` |
+| RDS | `rds` |
+| EC2 | `ec2` |
+| S3 | `s3` |
+| Lambda | `lambda` |
+
+## Import / Export
+
+Saved rules can be exported to a JSON file and imported back — useful for
+sharing a rule set between machines or keeping a backup.
+
+### Export
+
+Click **Export rules** in the popup. The browser downloads a file called
+`span-appender-rules.json` containing all current rules.
+
+### Import
+
+Because Firefox closes extension popups when a file dialog opens, importing
+uses a paste-based approach instead:
+
+1. Open `span-appender-rules.json` in any text editor and copy all the content.
+2. Click **Import rules** in the popup — a textarea appears.
+3. Paste the JSON into the textarea.
+4. Click **Confirm import**.
+
+Imported rules are merged with any existing rules (nothing is overwritten).
+
+The import format is a JSON array of rule objects:
+
+```json
+[
+  {
+    "urlPattern": "https://*.console.aws.amazon.com/aos/*",
+    "targetText": "my-cluster-name",
+    "text": "(Production)",
+    "mode": "text",
+    "runOnce": true,
+    "enabled": true
+  }
+]
+```
+
 ## Files
 
 - `manifest.json` — extension manifest (Manifest V3, Firefox)
@@ -60,6 +126,7 @@ itself) into a `.zip`, then use `web-ext sign` or the AMO upload form.
   dynamic DOM changes
 - `popup.html` / `popup.js` — toolbar popup for one-off runs and rule
   management
+- `icons/` — toolbar and extension manager icons
 
 ## Customizing for a hard-coded use case
 

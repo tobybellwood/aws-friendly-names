@@ -24,12 +24,30 @@ async function getActiveTab() {
   return tab;
 }
 
+// If the input is a bare AWS service code (e.g. "aos"), expand it to the
+// wildcard console pattern: https://*.console.aws.amazon.com/<service>/*
+function expandPattern(value) {
+  const trimmed = value.trim();
+  if (!trimmed.includes("://")) {
+    return `https://*.console.aws.amazon.com/${trimmed}/*`;
+  }
+  return trimmed;
+}
+
 async function prefill() {
   const tab = await getActiveTab();
   if (tab && tab.url) {
     try {
       const u = new URL(tab.url);
-      patternInput.value = `${u.origin}/*`;
+      // If this looks like an AWS console URL, pre-fill with just the service code.
+      const awsConsole = u.hostname.match(/^[\w-]+\.console\.aws\.amazon\.com$/);
+      if (awsConsole) {
+        // First path segment is the service code (e.g. /aos/... → "aos")
+        const service = u.pathname.split("/").filter(Boolean)[0];
+        patternInput.value = service || u.pathname.split("/").filter(Boolean)[0] || "";
+      } else {
+        patternInput.value = `${u.origin}/*`;
+      }
     } catch (e) {
       // tab.url may be a non-http URL (e.g. about:), ignore
     }
@@ -83,7 +101,7 @@ function renderRules(rules) {
 
 saveBtn.addEventListener("click", async () => {
   const rule = {
-    urlPattern: patternInput.value.trim(),
+    urlPattern: expandPattern(patternInput.value),
     targetText: targetTextInput.value,
     text: textInput.value,
     mode: modeSelect.value,
@@ -91,7 +109,7 @@ saveBtn.addEventListener("click", async () => {
     enabled: true,
   };
   if (!rule.urlPattern || !rule.targetText || !rule.text) {
-    setStatus("Please fill in URL pattern, target span text, and text.", true);
+    setStatus("Please fill in URL pattern or service code, target span text, and text.", true);
     return;
   }
   const rules = await loadRules();

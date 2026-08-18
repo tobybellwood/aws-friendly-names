@@ -158,6 +158,51 @@ runNowBtn.addEventListener("click", async () => {
   }
 });
 
+const exportBtn = document.getElementById("exportBtn");
+const importBtn = document.getElementById("importBtn");
+const importArea = document.getElementById("importArea");
+const importJson = document.getElementById("importJson");
+const importConfirmBtn = document.getElementById("importConfirmBtn");
+const importCancelBtn = document.getElementById("importCancelBtn");
+
+exportBtn.addEventListener("click", async () => {
+  const rules = await loadRules();
+  const json = JSON.stringify(rules, null, 2);
+  const blob = new Blob([json], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "span-appender-rules.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  setStatus(`Exported ${rules.length} rule${rules.length !== 1 ? "s" : ""}.`);
+});
+
+importBtn.addEventListener("click", () => {
+  importJson.value = "";
+  importArea.style.display = "block";
+  importJson.focus();
+});
+
+importCancelBtn.addEventListener("click", () => {
+  importArea.style.display = "none";
+});
+
+importConfirmBtn.addEventListener("click", async () => {
+  try {
+    const imported = JSON.parse(importJson.value.trim());
+    if (!Array.isArray(imported)) throw new Error("Expected a JSON array.");
+    const existing = await loadRules();
+    const merged = [...existing, ...imported];
+    await saveRules(merged);
+    renderRules(merged);
+    importArea.style.display = "none";
+    setStatus(`Imported ${imported.length} rule${imported.length !== 1 ? "s" : ""}.`);
+  } catch (err) {
+    setStatus("Import failed: " + err.message, true);
+  }
+});
+
 (async function initPopup() {
   await prefill();
   renderRules(await loadRules());

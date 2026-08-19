@@ -33,11 +33,11 @@ const browser = globalThis.browser ?? globalThis.chrome;
     const targetText = rule.targetText ?? rule.selector;
     if (!targetText) return;
 
-    const elements = Array.from(document.querySelectorAll("span"))
+    const elements = Array.from(document.querySelectorAll("span, div"))
       .filter((el) => el.textContent === targetText)
       .filter(
         (el) =>
-          !Array.from(el.querySelectorAll("span")).some(
+          !Array.from(el.querySelectorAll("span, div")).some(
             (child) => child.textContent === targetText
           )
       );

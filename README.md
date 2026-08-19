@@ -1,10 +1,10 @@
 # AWS Friendly Names
 
-A browser extension (Firefox and Chrome) that appends friendly labels to `<span>` elements on AWS Console pages, making it easy to identify resources by name at a glance.
+A browser extension (Firefox and Chrome) that appends friendly labels to `<span>` and `<div>` elements on AWS Console pages, making it easy to identify resources by name at a glance.
 
 ## What it does
 
-- **One-off mode**: open the popup on any tab, enter the exact existing span
+- **One-off mode**: open the popup on any tab, enter the exact existing span or div
   text and text to append, then click "Append now" — it appends immediately to
   that tab only, nothing is saved.
 - **Auto mode**: save a rule (URL pattern + target span text + text). From then
@@ -56,9 +56,11 @@ folder contents and upload via the developer console.
 - **URL pattern** supports a simple `*` wildcard, e.g.
   `https://example.com/*` or `https://*.example.com/dashboard*`. It's matched
   against the full page URL.
-- **Target span text** is matched exactly against each span's `textContent`.
-  For example, entering `abcdef` matches `<span>abcdef</span>`
-  and does not match spans containing additional text.
+- **Target text** is matched exactly against each `<span>` or `<div>`'s `textContent`,
+  but only when that element has no nested `<span>` or `<div>` children containing
+  the same text (to avoid double-matching a parent and child).
+  For example, entering `abcdef` matches `<span>abcdef</span>` or `<div>abcdef</div>`
+  and does not match elements containing additional text.
 - **Append spacing**: the extension inserts exactly one space between the
   existing span text and the appended text. Leading whitespace in the append
   input is removed to prevent double spaces.
@@ -166,8 +168,8 @@ of `content.js` with a fixed target text and append value, and a `matches` entry
 and in `content.js`:
 
 ```js
-document.querySelectorAll("span").forEach((el) => {
-  if (el.textContent === "abcdef") {
+document.querySelectorAll("span, div").forEach((el) => {
+  if (el.textContent === "abcdef" && !el.querySelector("span, div")) {
     el.appendChild(document.createTextNode(" - 123"));
   }
 });
